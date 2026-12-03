@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rifa de Empleados 🎉</title>
+<meta name="description" content="Página de bienvenida y sorteo de la rifa de empleados.">
+<style>
+  :root{
+    --bg:#0f1226; --card:#191d3a; --card2:#212650;
+    --txt:#eef1ff; --muted:#a3a9d0; --line:#2e3468;
+    --acc:#ffcc4d; --acc2:#7c5cff; --ok:#3ddc97; --bad:#ff6b6b;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    background:radial-gradient(1000px 500px at 50% -10%,#2a2f66 0%,var(--bg) 60%);
+    color:var(--txt); min-height:100vh;
+  }
+  .wrap{max-width:1000px;margin:0 auto;padding:24px 16px 60px}
+  header.hero{text-align:center;padding:34px 16px 18px}
+  .badge{display:inline-block;background:rgba(255,204,77,.12);color:var(--acc);
+    border:1px solid rgba(255,204,77,.35);padding:6px 14px;border-radius:999px;font-size:.8rem;letter-spacing:.08em;text-transform:uppercase}
+  h1{font-size:clamp(1.9rem,5vw,3rem);margin:14px 0 8px;line-height:1.1}
+  h1 span{background:linear-gradient(90deg,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .lead{color:var(--muted);max-width:620px;margin:0 auto;font-size:1.02rem}
+  .grid{display:grid;gap:16px}
+  @media(min-width:820px){.g3{grid-template-columns:repeat(3,1fr)}.g2{grid-template-columns:1fr 1fr}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+  .card h2{margin:0 0 12px;font-size:1.1rem;display:flex;align-items:center;gap:8px}
+  .prize{text-align:center;background:linear-gradient(160deg,var(--card2),var(--card))}
+  .prize .ico{font-size:2.2rem}
+  .prize .name{font-weight:700;margin:8px 0 4px}
+  .prize .place{color:var(--muted);font-size:.85rem}
+  .prize.done{opacity:.6}
+  .prize .tag{margin-top:10px;font-size:.78rem;color:var(--ok)}
+  label{display:block;font-size:.82rem;color:var(--muted);margin:0 0 6px}
+  input,select,textarea,button{font:inherit}
+  input,select,textarea{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);
+    background:#121634;color:var(--txt);outline:none}
+  input:focus,select:focus,textarea:focus{border-color:var(--acc2)}
+  textarea{min-height:90px;resize:vertical}
+  .row{display:flex;gap:10px;flex-wrap:wrap}
+  .row>*{flex:1;min-width:140px}
+  button{cursor:pointer;border:0;border-radius:10px;padding:11px 16px;font-weight:600;transition:.15s transform,.15s opacity}
+  button:active{transform:scale(.97)}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  .btn{background:linear-gradient(90deg,var(--acc2),#a78bff);color:#fff}
+  .btn-gold{background:linear-gradient(90deg,var(--acc),#ffb02e);color:#241a00}
+  .btn-ghost{background:transparent;color:var(--muted);border:1px solid var(--line)}
+  .btn-big{width:100%;padding:16px;font-size:1.1rem;margin-top:12px}
+  .stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+  .stat{flex:1;min-width:110px;background:#121634;border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+  .stat b{display:block;font-size:1.4rem;color:var(--acc)}
+  .stat small{color:var(--muted)}
+  ul.list{list-style:none;margin:12px 0 0;padding:0;max-height:230px;overflow:auto}
+  ul.list li{display:flex;justify-content:space-between;align-items:center;gap:8px;
+    padding:9px 10px;border:1px solid var(--line);border-radius:10px;margin-bottom:6px;background:#121634;font-size:.92rem}
+  .x{background:transparent;color:var(--bad);border:0;padding:2px 8px;font-size:1.1rem;line-height:1}
+  .muted{color:var(--muted);font-size:.88rem}
+  #display{margin-top:14px;background:#0b0e22;border:2px dashed var(--line);border-radius:14px;
+    padding:26px 14px;text-align:center;font-size:clamp(1.2rem,4vw,2rem);font-weight:800;min-height:92px;
+    display:flex;align-items:center;justify-content:center}
+  #display.spin{border-color:var(--acc2);color:var(--acc)}
+  #display.win{border-style:solid;border-color:var(--ok);color:var(--ok)}
+  table{width:100%;border-collapse:collapse;font-size:.9rem;margin-top:10px}
+  th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line)}
+  th{color:var(--muted);font-weight:600;font-size:.78rem;text-transform:uppercase}
+  .check{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:.88rem;margin-top:10px}
+  .check input{width:auto}
+  footer{text-align:center;color:var(--muted);font-size:.82rem;margin-top:28px}
+  .toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,80px);background:var(--card2);
+    border:1px solid var(--line);padding:12px 18px;border-radius:12px;opacity:0;transition:.3s;z-index:50}
+  .toast.show{transform:translate(-50%,0);opacity:1}
+  .conf{position:fixed;top:-12px;width:9px;height:14px;z-index:40;pointer-events:none;animation:fall linear forwards}
+  @keyframes fall{to{transform:translateY(105vh) rotate(720deg);opacity:.9}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <span class="badge">Evento interno · Edición 2026</span>
+    <h1>Bienvenidos a la <span>Rifa de Empleados</span> 🎉</h1>
+    <p class="lead">Gracias por ser parte del equipo. Registra a los participantes, revisa los premios y realiza el sorteo en vivo. ¡Mucha suerte a todos!</p>
+  </header>
+
+  <!-- PREMIOS -->
+  <section class="card" style="margin-bottom:16px">
+    <h2>🏆 Premios</h2>
+    <div class="grid g3" id="premios"></div>
+    <div class="row" style="margin-top:14px">
+      <input id="newPremio" placeholder="Agregar premio (ej. Smart TV 50&quot;)">
+      <button class="btn-ghost" style="flex:0 0 auto" onclick="addPremio()">+ Agregar</button>
+    </div>
+  </section>
+
+  <div class="grid g2">
+    <!-- PARTICIPANTES -->
+    <section class="card">
+      <h2>👥 Participantes</h2>
+      <div class="row">
+        <input id="nombre" placeholder="Nombre y apellido">
+        <input id="area" placeholder="Área / Departamento">
+      </div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn" onclick="addPart()">Agregar participante</button>
+      </div>
+      <details style="margin-top:12px">
+        <summary class="muted" style="cursor:pointer">Carga masiva (uno por línea)</summary>
+        <textarea id="bulk" placeholder="Ana López | Sistemas&#10;Carlos Ruiz | RH" style="margin-top:8px"></textarea>
+        <button class="btn-ghost" style="margin-top:8px" onclick="addBulk()">Importar lista</button>
+      </details>
+      <div class="stats">
+        <div class="stat"><b id="sTotal">0</b><small>Registrados</small></div>
+        <div class="stat"><b id="sDisp">0</b><small>En el bombo</small></div>
+        <div class="stat"><b id="sWin">0</b><small>Ganadores</small></div>
+      </div>
+      <ul class="list" id="lista"></ul>
+      <button class="btn-ghost" style="margin-top:10px;width:100%" onclick="clearParts()">Vaciar participantes</button>
+    </section>
+
+    <!-- SORTEO -->
+    <section class="card">
+      <h2>🎲 Sorteo</h2>
+      <label for="premioSel">Premio a sortear</label>
+      <select id="premioSel"></select>
+      <div id="display">Listo para sortear…</div>
+      <button class="btn-gold btn-big" id="btnDraw" onclick="sortear()">¡GIRAR EL BOMBO!</button>
+      <label class="check"><input type="checkbox" id="repeat"> Permitir que un ganador vuelva a participar</label>
+
+      <h2 style="margin-top:22px">📋 Historial</h2>
+      <div style="overflow:auto">
+        <table>
+          <thead><tr><th>#</th><th>Ganador</th><th>Premio</th><th>Hora</th></tr></thead>
+          <tbody id="hist"><tr><td colspan="4" class="muted">Sin sorteos todavía.</td></tr></tbody>
+        </table>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <button class="btn-ghost" onclick="exportCSV()">⬇ Exportar CSV</button>
+        <button class="btn-ghost" onclick="resetAll()">↺ Reiniciar todo</button>
+      </div>
+    </section>
+  </div>
+
+  <footer>Hecho con 💛 para el equipo · Los datos se guardan solo en este navegador.</footer>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const KEY = 'rifa-empleados-v1';
+const ICONS = ['🥇','🥈','🥉','🎁','🎧','📱','💻','🏖️','🍽️','🎟️'];
+let state = load();
+
+function load(){
+  try{
+    const s = JSON.parse(localStorage.getItem(KEY));
+    if(s && s.participantes) return s;
+  }catch(e){}
+  return {
+    participantes: [],
+    premios: [
+      {id:uid(), nombre:'Smart TV 50"', lugar:'1er lugar'},
+      {id:uid(), nombre:'Audífonos inalámbricos', lugar:'2do lugar'},
+      {id:uid(), nombre:'Tarjeta de regalo $2,000', lugar:'3er lugar'}
+    ],
+    ganadores: []
+  };
+}
+function save(){ localStorage.setItem(KEY, JSON.stringify(state)); }
+function uid(){ return Math.random().toString(36).slice(2,10); }
+function rnd(n){ const a=new Uint32Array(1); crypto.getRandomValues(a); return a[0]%n; }
+function toast(msg){
+  const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show');
+  clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('show'),2200);
+}
+
+/* ---------- Participantes ---------- */
+function addPart(){
+  const n=document.getElementById('nombre'), a=document.getElementById('area');
+  const nombre=n.value.trim();
+  if(!nombre) return toast('Escribe el nombre y apellido 🙂');
+  if(state.participantes.some(p=>p.nombre.toLowerCase()===nombre.toLowerCase()))
+    return toast('Ese participante ya está registrado.');
+  state.participantes.push({id:uid(), nombre, area:a.value.trim()||'—'});
+  n.value=''; a.value=''; n.focus(); save(); render(); toast('Participante agregado ✅');
+}
+function addBulk(){
+  const t=document.getElementById('bulk'); let add=0;
+  t.value.split('\n').forEach(l=>{
+    const [nom,ar]=l.split('|').map(x=>(x||'').trim());
+    if(nom && !state.participantes.some(p=>p.nombre.toLowerCase()===nom.toLowerCase())){
+      state.participantes.push({id:uid(), nombre:nom, area:ar||'—'}); add++;
+    }
+  });
+  t.value=''; save(); render(); toast(add+' participantes importados ✅');
+}
+function delPart(id){ state.participantes=state.participantes.filter(p=>p.id!==id); save(); render(); }
+function clearParts(){
+  if(!state.participantes.length) return;
+  if(confirm('¿Vaciar la lista de participantes?')){ state.participantes=[]; save(); render(); }
+}
+
+/* ---------- Premios ---------- */
+function addPremio(){
+  const i=document.getElementById('newPremio'), v=i.value.trim();
+  if(!v) return toast('Escribe el nombre del premio.');
+  state.premios.push({id:uid(), nombre:v, lugar:'Premio '+(state.premios.length+1)});
+  i.value=''; save(); render();
+}
+function delPremio(id){
+  if(state.ganadores.some(g=>g.premioId===id)) return toast('Ese premio ya fue entregado.');
+  state.premios=state.premios.filter(p=>p.id!==id); save(); render();
+}
+const entregado = id => state.ganadores.find(g=>g.premioId===id);
+function pool(){
+  const rep=document.getElementById('repeat').checked;
+  return rep ? state.participantes.slice()
+             : state.participantes.filter(p=>!state.ganadores.some(g=>g.partId===p.id));
+}
+
+/* ---------- Render ---------- */
+function render(){
+  const cont=document.getElementById('premios'); cont.innerHTML='';
+  state.premios.forEach((p,i)=>{
+    const g=entregado(p.id), d=document.createElement('div');
+    d.className='card prize'+(g?' done':'');
+    d.innerHTML='<div class="ico">'+ICONS[i%ICONS.length]+'</div>';
+    const nm=document.createElement('div'); nm.className='name'; nm.textContent=p.nombre;
+    const pl=document.createElement('div'); pl.className='place'; pl.textContent=p.lugar;
+    d.append(nm,pl);
+    if(g){ const t=document.createElement('div'); t.className='tag'; t.textContent='✔ '+g.nombre; d.append(t); }
+    else{
+      const b=document.createElement('button'); b.className='x'; b.textContent='✕'; b.title='Quitar premio';
+      b.onclick=()=>delPremio(p.id); d.append(b);
+    }
+    cont.append(d);
+  });
+
+  const ul=document.getElementById('lista'); ul.innerHTML='';
+  if(!state.participantes.length) ul.innerHTML='<li class="muted">Aún no hay participantes.</li>';
+  state.participantes.forEach(p=>{
+    const li=document.createElement('li');
+    const s=document.createElement('span');
+    s.textContent=p.nombre+'  ·  '+p.area+(state.ganadores.some(g=>g.partId===p.id)?' 🏆':'');
+    const b=document.createElement('button'); b.className='x'; b.textContent='✕'; b.onclick=()=>delPart(p.id);
+    li.append(s,b); ul.append(li);
+  });
+
+  const sel=document.getElementById('premioSel'); sel.innerHTML='';
+  const pend=state.premios.filter(p=>!entregado(p.id));
+  if(!pend.length) sel.innerHTML='<option value="">Todos los premios fueron entregados 🎊</option>';
+  pend.forEach(p=>{ const o=document.createElement('option'); o.value=p.id; o.textContent=p.lugar+' — '+p.nombre; sel.append(o); });
+
+  document.getElementById('sTotal').textContent=state.participantes.length;
+  document.getElementById('sDisp').textContent=pool().length;
+  document.getElementById('sWin').textContent=state.ganadores.length;
+
+  const tb=document.getElementById('hist'); tb.innerHTML='';
+  if(!state.ganadores.length) tb.innerHTML='<tr><td colspan="4" class="muted">Sin sorteos todavía.</td></tr>';
+  state.ganadores.forEach((g,i)=>{
+    const tr=document.createElement('tr');
+    [i+1,g.nombre+' ('+g.area+')',g.premio,g.hora].forEach(v=>{
+      const td=document.createElement('td'); td.textContent=v; tr.append(td);
+    });
+    tb.append(tr);
+  });
+}
+
+/* ---------- Sorteo ---------- */
+let sorteando=false;
+function sortear(){
+  if(sorteando) return;
+  const premioId=document.getElementById('premioSel').value;
+  const premios=state.premios.filter(p=>!entregado(p.id));
+  if(!premioId || !premios.length) return toast('No hay premios pendientes.');
+  const candidatos=pool();
+  if(!candidatos.length) return toast('No hay participantes disponibles en el bombo.');
+
+  const premio=state.premios.find(p=>p.id===premioId);
+  const disp=document.getElementById('display'), btn=document.getElementById('btnDraw');
+  sorteando=true; btn.disabled=true; disp.className='spin';
+  const ganador=candidatos[rnd(candidatos.length)];
+  let t=0, delay=55;
+  (function tick(){
+    disp.textContent=candidatos[rnd(candidatos.length)].nombre;
+    t+=delay; delay*=1.12;
+    if(t<2600) setTimeout(tick,delay);
+    else{
+      disp.className='win'; disp.textContent='🏆 '+ganador.nombre;
+      state.ganadores.push({
+        partId:ganador.id, nombre:ganador.nombre, area:ganador.area,
+        premioId:premio.id, premio:premio.nombre,
+        hora:new Date().toLocaleString('es-MX',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit'})
+      });
+      save(); render(); confetti();
+      toast('¡Felicidades, '+ganador.nombre+'! 🎉');
+      sorteando=false; btn.disabled=false;
+    }
+  })();
+}
+function confetti(){
+  const cols=['#ffcc4d','#7c5cff','#3ddc97','#ff6b6b','#4dc9ff'];
+  for(let i=0;i<70;i++){
+    const c=document.createElement('i'); c.className='conf';
+    c.style.left=Math.random()*100+'vw';
+    c.style.background=cols[i%cols.length];
+    c.style.animationDuration=(2+Math.random()*1.6)+'s';
+    c.style.animationDelay=(Math.random()*.4)+'s';
+    document.body.append(c); setTimeout(()=>c.remove(),4200);
+  }
+}
+
+/* ---------- Utilidades ---------- */
+function exportCSV(){
+  if(!state.ganadores.length) return toast('No hay ganadores para exportar.');
+  const esc=v=>'"'+String(v).replace(/"/g,'""')+'"';
+  const rows=[['#','Ganador','Area','Premio','Fecha/Hora']]
+    .concat(state.ganadores.map((g,i)=>[i+1,g.nombre,g.area,g.premio,g.hora]));
+  const csv='\uFEFF'+rows.map(r=>r.map(esc).join(',')).join('\r\n');
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+  a.download='ganadores-rifa.csv'; a.click(); URL.revokeObjectURL(a.href);
+}
+function resetAll(){
+  if(confirm('Esto borrará participantes e historial (los premios se conservan). ¿Continuar?')){
+    state.participantes=[]; state.ganadores=[]; save();
+    const d=document.getElementById('display'); d.className=''; d.textContent='Listo para sortear…';
+    render(); toast('Datos reiniciados.');
+  }
+}
+document.getElementById('repeat').addEventListener('change',render);
+document.getElementById('nombre').addEventListener('keydown',e=>{if(e.key==='Enter')addPart()});
+document.getElementById('area').addEventListener('keydown',e=>{if(e.key==='Enter')addPart()});
+render();
+</script>
+</body>
+</html>
